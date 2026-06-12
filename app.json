@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "Tales",
+    "slug": "tales",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1A1040"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.tales.app",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Tales needs access to your microphone so you can record bedtime stories for your children.",
+        "NSDocumentsDirectory": true
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1A1040"
+      },
+      "package": "com.tales.app",
+      "permissions": [
+        "RECORD_AUDIO",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-av",
+        {
+          "microphonePermission": "Tales needs access to your microphone so you can record bedtime stories for your children."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "517e3cfa-e297-4e4f-bda5-9188c2ebbb10"
+      }
+    }
+  }
+}
