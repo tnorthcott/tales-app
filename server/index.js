@@ -79,8 +79,7 @@ app.post('/synthesize', async (req, res) => {
     }
 
     const audioBuffer = await response.buffer();
-    res.setHeader('Content-Type', 'audio/mpeg');
-    res.send(audioBuffer);
+    res.json({ audioBase64: audioBuffer.toString('base64') });
   } catch (e) {
     console.error('synthesize error:', e);
     res.status(500).json({ error: 'Server error during synthesis' });

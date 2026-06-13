@@ -59,12 +59,11 @@ export async function synthesizeStory(storyId, text, voiceId, onProgress) {
 
   onProgress?.(0.6);
 
-  const blob = await response.blob();
-  const base64 = await blobToBase64(blob);
+  const { audioBase64 } = await response.json();
 
   onProgress?.(0.85);
 
-  await FileSystem.writeAsStringAsync(filePath, base64, {
+  await FileSystem.writeAsStringAsync(filePath, audioBase64, {
     encoding: FileSystem.EncodingType.Base64,
   });
 
@@ -89,13 +88,4 @@ export async function clearAllCache() {
   if (info.exists) {
     await FileSystem.deleteAsync(AUDIO_DIR, { idempotent: true });
   }
-}
-
-function blobToBase64(blob) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve(reader.result.replace(/^data:.+;base64,/, ''));
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
 }
