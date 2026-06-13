@@ -13,6 +13,11 @@ if (!API_KEY) {
   process.exit(1);
 }
 
+app.use((req, res, next) => {
+  console.log(`${new Date().toISOString()} ${req.method} ${req.path}`);
+  next();
+});
+
 // Health check
 app.get('/', (req, res) => res.json({ status: 'Tales API is running' }));
 

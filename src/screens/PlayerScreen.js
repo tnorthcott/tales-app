@@ -301,7 +301,7 @@ export default function PlayerScreen({ route, navigation }) {
                 <Animated.View
                   style={[
                     styles.progressDot,
-                    { left: playBarWidth, transform: [{ scale: isPlaying ? glowAnim : 1 }] },
+                    { left: playBarWidth },
                   ]}
                 />
               </View>
