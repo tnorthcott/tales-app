@@ -131,7 +131,7 @@ export default function PlayerScreen({ route, navigation }) {
   const play = useCallback(async () => {
     if (!audioUriRef.current) return;
     try {
-      await Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true, staysActiveInBackground: true });
+      await Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true });
 
       if (soundRef.current) {
         await soundRef.current.unloadAsync();
@@ -328,7 +328,7 @@ export default function PlayerScreen({ route, navigation }) {
               }
               activeOpacity={0.85}
             >
-              <Animated.View style={[styles.playBtn, isPlaying && { shadowOpacity: glowAnim }]}>
+              <Animated.View style={styles.playBtn}>
                 <LinearGradient
                   colors={isPlaying ? ['#FF8FA3', '#E06080'] : ['#A07FD4', '#7C5CBF']}
                   style={styles.playBtnGrad}
@@ -462,11 +462,11 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    overflow: 'hidden',
     elevation: 12,
     shadowColor: '#7C5CBF',
     shadowOffset: { width: 0, height: 4 },
     shadowRadius: 16,
+    shadowOpacity: 0.6,
   },
   playBtnGrad: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   playIcon: { fontSize: 32, color: 'white', marginLeft: 4 },
