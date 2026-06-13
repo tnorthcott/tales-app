@@ -1,23 +1,13 @@
 import React, { useRef, useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Animated,
-  Dimensions,
-  ScrollView,
-  TextInput,
-  KeyboardAvoidingView,
-  Platform,
+  View, Text, StyleSheet, TouchableOpacity, Animated,
+  TextInput, KeyboardAvoidingView, Platform, ScrollView,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import TalesCat from '../components/TalesCat';
 import StarField from '../components/StarField';
 import { colors, fonts, spacing, radius } from '../theme';
-
-const { width } = Dimensions.get('window');
 
 const STEPS = [
   {
@@ -32,16 +22,15 @@ const STEPS = [
   },
   {
     emoji: '✨',
-    title: 'Ready in\ntwo steps',
-    body: "You'll need a free ElevenLabs account for the AI voice technology, then you'll record a 30-second voice sample. That's it — you're done.",
+    title: 'Ready in\none step',
+    body: "All you need to do is record a 30-second voice sample. That's it — Tales handles everything else.",
   },
 ];
 
 export default function OnboardingScreen({ navigation }) {
   const [page, setPage] = useState(0);
-  const [apiKey, setApiKey] = useState('');
+  const [showNameSetup, setShowNameSetup] = useState(false);
   const [parentName, setParentName] = useState('');
-  const [showApiSetup, setShowApiSetup] = useState(false);
   const fadeAnim = useRef(new Animated.Value(1)).current;
   const slideAnim = useRef(new Animated.Value(0)).current;
   const catAnim = useRef(new Animated.Value(0)).current;
@@ -65,19 +54,17 @@ export default function OnboardingScreen({ navigation }) {
     if (page < STEPS.length - 1) {
       animateTo(page + 1);
     } else {
-      setShowApiSetup(true);
+      setShowNameSetup(true);
     }
   }
 
   function handleContinue() {
-    if (!apiKey.trim()) return;
     navigation.replace('VoiceSetup', {
-      apiKey: apiKey.trim(),
       parentName: parentName.trim() || 'Parent',
     });
   }
 
-  if (showApiSetup) {
+  if (showNameSetup) {
     return (
       <LinearGradient colors={['#0D0A1E', '#1A1040', '#2D1B6E']} style={styles.gradient}>
         <StarField />
@@ -85,32 +72,15 @@ export default function OnboardingScreen({ navigation }) {
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
             <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
               <Animated.View style={{ opacity: catAnim, transform: [{ scale: catAnim }] }}>
-                <TalesCat size={130} mood="happy" />
+                <TalesCat size={140} mood="happy" />
               </Animated.View>
 
               <Text style={styles.setupTitle}>Almost there!</Text>
               <Text style={styles.setupBody}>
-                Tales uses ElevenLabs for AI voice technology. You'll need a free account and API key to continue.
+                What should Tales call you? Your name will appear in the app so your child knows whose voice they're hearing.
               </Text>
 
-              <View style={styles.stepBox}>
-                <Text style={styles.stepNum}>1</Text>
-                <Text style={styles.stepText}>
-                  Go to <Text style={styles.link}>elevenlabs.io</Text> and create a free account
-                </Text>
-              </View>
-              <View style={styles.stepBox}>
-                <Text style={styles.stepNum}>2</Text>
-                <Text style={styles.stepText}>
-                  Go to Profile → API Key and copy your key
-                </Text>
-              </View>
-              <View style={styles.stepBox}>
-                <Text style={styles.stepNum}>3</Text>
-                <Text style={styles.stepText}>Paste it below and you're ready</Text>
-              </View>
-
-              <Text style={styles.inputLabel}>Your name (so we know whose voice this is)</Text>
+              <Text style={styles.inputLabel}>Your name</Text>
               <TextInput
                 style={styles.input}
                 value={parentName}
@@ -118,34 +88,19 @@ export default function OnboardingScreen({ navigation }) {
                 placeholder="e.g. Mum  or  Dad"
                 placeholderTextColor={colors.textMuted}
                 autoCapitalize="words"
-                returnKeyType="next"
-              />
-
-              <Text style={styles.inputLabel}>ElevenLabs API Key</Text>
-              <TextInput
-                style={styles.input}
-                value={apiKey}
-                onChangeText={setApiKey}
-                placeholder="sk-..."
-                placeholderTextColor={colors.textMuted}
-                autoCapitalize="none"
-                autoCorrect={false}
                 returnKeyType="done"
-                secureTextEntry
+                onSubmitEditing={handleContinue}
+                autoFocus
               />
 
-              <TouchableOpacity
-                style={[styles.primaryBtn, !apiKey.trim() && styles.btnDisabled]}
-                onPress={handleContinue}
-                disabled={!apiKey.trim()}
-              >
+              <TouchableOpacity style={styles.primaryBtn} onPress={handleContinue}>
                 <LinearGradient colors={['#A07FD4', '#7C5CBF']} style={styles.primaryBtnGrad}>
                   <Text style={styles.primaryBtnText}>Continue →  Record my voice</Text>
                 </LinearGradient>
               </TouchableOpacity>
 
               <Text style={styles.note}>
-                Your API key is stored only on this device and never shared.
+                You can change this any time in Settings.
               </Text>
             </ScrollView>
           </KeyboardAvoidingView>
@@ -164,21 +119,12 @@ export default function OnboardingScreen({ navigation }) {
           <TalesCat size={150} mood="happy" />
         </Animated.View>
 
-        <Animated.View
-          style={[
-            styles.content,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateY: slideAnim }],
-            },
-          ]}
-        >
+        <Animated.View style={[styles.content, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
           <Text style={styles.emoji}>{step.emoji}</Text>
           <Text style={styles.title}>{step.title}</Text>
           <Text style={styles.body}>{step.body}</Text>
         </Animated.View>
 
-        {/* Dots */}
         <View style={styles.dots}>
           {STEPS.map((_, i) => (
             <View key={i} style={[styles.dot, i === page && styles.dotActive]} />
@@ -208,111 +154,44 @@ const styles = StyleSheet.create({
   gradient: { flex: 1 },
   safe: { flex: 1, alignItems: 'center', justifyContent: 'space-between', padding: spacing.lg },
   scroll: { alignItems: 'center', padding: spacing.lg, paddingBottom: 60 },
-
   catWrap: { marginTop: spacing.lg },
   content: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md },
   emoji: { fontSize: 56, marginBottom: spacing.md },
   title: {
-    fontSize: fonts.sizes.xxl,
-    fontWeight: fonts.weights.heavy,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    lineHeight: 40,
-    marginBottom: spacing.md,
+    fontSize: fonts.sizes.xxl, fontWeight: fonts.weights.heavy, color: colors.textPrimary,
+    textAlign: 'center', lineHeight: 40, marginBottom: spacing.md,
   },
-  body: {
-    fontSize: fonts.sizes.md,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 26,
-  },
-
+  body: { fontSize: fonts.sizes.md, color: colors.textSecondary, textAlign: 'center', lineHeight: 26 },
   dots: { flexDirection: 'row', gap: 8, marginBottom: spacing.lg },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.nightSurface,
-  },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.nightSurface },
   dotActive: { backgroundColor: colors.gold, width: 24 },
-
   buttonRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '100%',
-    gap: spacing.md,
-    marginBottom: spacing.md,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    width: '100%', gap: spacing.md, marginBottom: spacing.md,
   },
   backBtn: { padding: spacing.md },
   backBtnText: { color: colors.textMuted, fontSize: fonts.sizes.md },
   nextBtn: { flex: 1, borderRadius: radius.xl, overflow: 'hidden' },
   nextBtnGrad: { paddingVertical: spacing.lg, alignItems: 'center' },
   nextBtnText: { fontSize: fonts.sizes.lg, fontWeight: fonts.weights.bold, color: 'white' },
-
-  // API setup styles
   setupTitle: {
-    fontSize: fonts.sizes.xxl,
-    fontWeight: fonts.weights.heavy,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    marginTop: spacing.md,
-    marginBottom: spacing.sm,
+    fontSize: fonts.sizes.xxl, fontWeight: fonts.weights.heavy, color: colors.textPrimary,
+    textAlign: 'center', marginTop: spacing.md, marginBottom: spacing.sm,
   },
   setupBody: {
-    fontSize: fonts.sizes.md,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 24,
+    fontSize: fonts.sizes.md, color: colors.textSecondary, textAlign: 'center',
+    lineHeight: 26, marginBottom: spacing.lg,
+  },
+  inputLabel: { alignSelf: 'flex-start', fontSize: fonts.sizes.sm, color: colors.textMuted, marginBottom: spacing.xs },
+  input: {
+    width: '100%', backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1.5,
+    borderColor: 'rgba(160,127,212,0.4)', borderRadius: radius.lg,
+    paddingHorizontal: spacing.md, paddingVertical: spacing.md,
+    fontSize: fonts.sizes.lg, color: colors.textPrimary, textAlign: 'center',
     marginBottom: spacing.lg,
   },
-  stepBox: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.sm,
-    width: '100%',
-    gap: spacing.sm,
-  },
-  stepNum: {
-    fontSize: fonts.sizes.md,
-    fontWeight: fonts.weights.heavy,
-    color: colors.gold,
-    width: 24,
-  },
-  stepText: { flex: 1, fontSize: fonts.sizes.md, color: colors.textSecondary, lineHeight: 22 },
-  link: { color: colors.purpleLight, textDecorationLine: 'underline' },
-
-  inputLabel: {
-    alignSelf: 'flex-start',
-    fontSize: fonts.sizes.sm,
-    color: colors.textMuted,
-    marginBottom: spacing.xs,
-    marginTop: spacing.md,
-  },
-  input: {
-    width: '100%',
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(160,127,212,0.4)',
-    borderRadius: radius.lg,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-    fontSize: fonts.sizes.md,
-    color: colors.textPrimary,
-    marginBottom: spacing.xs,
-  },
-  primaryBtn: { width: '100%', borderRadius: radius.xl, overflow: 'hidden', marginTop: spacing.lg },
-  btnDisabled: { opacity: 0.5 },
+  primaryBtn: { width: '100%', borderRadius: radius.xl, overflow: 'hidden' },
   primaryBtnGrad: { paddingVertical: spacing.lg, alignItems: 'center' },
   primaryBtnText: { fontSize: fonts.sizes.lg, fontWeight: fonts.weights.bold, color: 'white' },
-  note: {
-    fontSize: fonts.sizes.xs,
-    color: colors.textMuted,
-    textAlign: 'center',
-    marginTop: spacing.md,
-    lineHeight: 18,
-  },
+  note: { fontSize: fonts.sizes.xs, color: colors.textMuted, textAlign: 'center', marginTop: spacing.md },
 });

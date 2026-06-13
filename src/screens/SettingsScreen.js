@@ -18,18 +18,9 @@ import { useVoice } from '../context/VoiceContext';
 import { clearAllCache, deleteVoice } from '../services/elevenlabs';
 
 export default function SettingsScreen({ navigation }) {
-  const { apiKey, voiceId, parentName, updateApiKey, updateParentName, resetSetup } = useVoice();
-  const [editingKey, setEditingKey] = useState(false);
-  const [newKey, setNewKey] = useState(apiKey);
+  const { voiceId, parentName, updateParentName, resetSetup } = useVoice();
   const [editingName, setEditingName] = useState(false);
   const [newName, setNewName] = useState(parentName);
-
-  async function saveApiKey() {
-    const trimmed = newKey.trim();
-    if (!trimmed) return;
-    await updateApiKey(trimmed);
-    setEditingKey(false);
-  }
 
   async function saveName() {
     const trimmed = newName.trim();
@@ -51,11 +42,11 @@ export default function SettingsScreen({ navigation }) {
 
   async function reRecordVoice() {
     try {
-      if (voiceId && apiKey) {
-        await deleteVoice(voiceId, apiKey).catch(() => {});
+      if (voiceId) {
+        await deleteVoice(voiceId).catch(() => {});
       }
       await clearAllCache();
-      navigation.replace('VoiceSetup', { apiKey, parentName });
+      navigation.replace('VoiceSetup', { parentName });
     } catch (e) {
       Alert.alert('Error', 'Could not reset voice. Please try again.');
     }
@@ -81,14 +72,14 @@ export default function SettingsScreen({ navigation }) {
   function confirmReset() {
     Alert.alert(
       'Reset Tales?',
-      'This will delete your voice, all cached stories, and your API key. The app will return to the welcome screen.',
+      'This will delete your voice and all cached story audio. The app will return to the welcome screen.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
           text: 'Reset everything',
           style: 'destructive',
           onPress: async () => {
-            if (voiceId && apiKey) await deleteVoice(voiceId, apiKey).catch(() => {});
+            if (voiceId) await deleteVoice(voiceId).catch(() => {});
             await clearAllCache();
             await resetSetup();
             navigation.replace('Onboarding');
@@ -140,40 +131,6 @@ export default function SettingsScreen({ navigation }) {
               </TouchableOpacity>
             </View>
 
-            {/* API Key section */}
-            <Text style={styles.sectionLabel}>ElevenLabs API Key</Text>
-            <View style={styles.card}>
-              {editingKey ? (
-                <View style={styles.editRow}>
-                  <TextInput
-                    style={[styles.input, { flex: 1 }]}
-                    value={newKey}
-                    onChangeText={setNewKey}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    secureTextEntry
-                    placeholder="sk-..."
-                    placeholderTextColor={colors.textMuted}
-                    returnKeyType="done"
-                    onSubmitEditing={saveApiKey}
-                  />
-                  <TouchableOpacity onPress={saveApiKey} style={styles.saveBtn}>
-                    <Text style={styles.saveBtnText}>Save</Text>
-                  </TouchableOpacity>
-                </View>
-              ) : (
-                <Row
-                  label="API key"
-                  value={apiKey ? `••••${apiKey.slice(-4)}` : 'Not set'}
-                  onPress={() => setEditingKey(true)}
-                  actionLabel="Edit"
-                />
-              )}
-              <Text style={styles.hint}>
-                Get your API key from elevenlabs.io → Profile → API Key
-              </Text>
-            </View>
-
             {/* Storage section */}
             <Text style={styles.sectionLabel}>Storage</Text>
             <View style={styles.card}>
@@ -196,7 +153,7 @@ export default function SettingsScreen({ navigation }) {
                 <Text style={styles.chevron}>›</Text>
               </TouchableOpacity>
               <Text style={styles.hint}>
-                Removes your voice, all cached audio, and your API key.
+                Removes your voice and all cached audio.
               </Text>
             </View>
 

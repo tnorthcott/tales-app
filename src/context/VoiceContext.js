@@ -2,7 +2,6 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const KEYS = {
-  API_KEY: '@tales_elevenlabs_api_key',
   VOICE_ID: '@tales_voice_id',
   PARENT_NAME: '@tales_parent_name',
   SETUP_DONE: '@tales_setup_done',
@@ -11,7 +10,6 @@ const KEYS = {
 const VoiceContext = createContext(null);
 
 export function VoiceProvider({ children }) {
-  const [apiKey, setApiKey] = useState('');
   const [voiceId, setVoiceId] = useState('');
   const [parentName, setParentName] = useState('');
   const [isSetUp, setIsSetUp] = useState(false);
@@ -20,13 +18,11 @@ export function VoiceProvider({ children }) {
   useEffect(() => {
     (async () => {
       try {
-        const [key, vid, name, done] = await AsyncStorage.multiGet([
-          KEYS.API_KEY,
+        const [vid, name, done] = await AsyncStorage.multiGet([
           KEYS.VOICE_ID,
           KEYS.PARENT_NAME,
           KEYS.SETUP_DONE,
         ]);
-        if (key[1]) setApiKey(key[1]);
         if (vid[1]) setVoiceId(vid[1]);
         if (name[1]) setParentName(name[1]);
         if (done[1] === 'true') setIsSetUp(true);
@@ -36,22 +32,15 @@ export function VoiceProvider({ children }) {
     })();
   }, []);
 
-  async function saveSetup({ apiKey: key, voiceId: vid, parentName: name }) {
+  async function saveSetup({ voiceId: vid, parentName: name }) {
     await AsyncStorage.multiSet([
-      [KEYS.API_KEY, key],
       [KEYS.VOICE_ID, vid],
       [KEYS.PARENT_NAME, name],
       [KEYS.SETUP_DONE, 'true'],
     ]);
-    setApiKey(key);
     setVoiceId(vid);
     setParentName(name);
     setIsSetUp(true);
-  }
-
-  async function updateApiKey(key) {
-    await AsyncStorage.setItem(KEYS.API_KEY, key);
-    setApiKey(key);
   }
 
   async function updateParentName(name) {
@@ -66,7 +55,6 @@ export function VoiceProvider({ children }) {
 
   async function resetSetup() {
     await AsyncStorage.multiRemove(Object.values(KEYS));
-    setApiKey('');
     setVoiceId('');
     setParentName('');
     setIsSetUp(false);
@@ -75,13 +63,11 @@ export function VoiceProvider({ children }) {
   return (
     <VoiceContext.Provider
       value={{
-        apiKey,
         voiceId,
         parentName,
         isSetUp,
         loading,
         saveSetup,
-        updateApiKey,
         updateParentName,
         updateVoiceId,
         resetSetup,

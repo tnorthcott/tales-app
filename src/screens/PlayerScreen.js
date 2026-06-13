@@ -32,7 +32,7 @@ const PHASE = {
 
 export default function PlayerScreen({ route, navigation }) {
   const { story } = route.params;
-  const { voiceId, apiKey } = useVoice();
+  const { voiceId } = useVoice();
 
   const [phase, setPhase] = useState(PHASE.GENERATING);
   const [synthProgress, setSynthProgress] = useState(0);
@@ -64,7 +64,6 @@ export default function PlayerScreen({ route, navigation }) {
         story.id,
         story.text,
         voiceId,
-        apiKey,
         (p) => setSynthProgress(p)
       );
       audioUriRef.current = uri;
@@ -221,7 +220,7 @@ export default function PlayerScreen({ route, navigation }) {
             </LinearGradient>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={styles.settingsLink}>
-            <Text style={styles.settingsLinkText}>Check API key in Settings</Text>
+            <Text style={styles.settingsLinkText}>Open Settings</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.settingsLink}>
             <Text style={styles.settingsLinkText}>‹ Go back</Text>

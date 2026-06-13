@@ -25,7 +25,7 @@ const READING_PROMPT =
 const MIN_SECONDS = 20;
 
 export default function VoiceSetupScreen({ route, navigation }) {
-  const { apiKey, parentName: routeName } = route.params || {};
+  const { parentName: routeName } = route.params || {};
   const { saveSetup } = useVoice();
 
   const [phase, setPhase] = useState('intro'); // intro | countdown | recording | review | uploading | done
@@ -138,16 +138,16 @@ export default function VoiceSetupScreen({ route, navigation }) {
     // Simulate upload progress milestones
     setUploadProgress(0.2);
     try {
-      const voiceId = await cloneVoice(recordingUri, apiKey, routeName || 'Parent');
+      const voiceId = await cloneVoice(recordingUri, routeName || 'Parent');
       setUploadProgress(0.9);
-      await saveSetup({ apiKey, voiceId, parentName: routeName || 'Parent' });
+      await saveSetup({ voiceId, parentName: routeName || 'Parent' });
       setUploadProgress(1);
       setPhase('done');
     } catch (e) {
-      setError(e.message || 'Something went wrong. Please check your API key and try again.');
+      setError(e.message || 'Something went wrong. Please try again.');
       setPhase('review');
     }
-  }, [recordingUri, apiKey, routeName, saveSetup]);
+  }, [recordingUri, routeName, saveSetup]);
 
   const reRecord = useCallback(() => {
     setRecordingUri(null);
